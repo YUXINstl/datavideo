@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>看图学统计 - 趣味故事视频</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f9ff 0%, #e6f4fa 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1.5rem 4rem;
+            color: #0a2b3e;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* 标题区域 - 使用图片 */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero img {
+            max-width: 90%;
+            height: auto;
+            display: inline-block;
+        }
+
+        /* 可选副标题（如果图片中没有副标题，可保留文字） */
+        .sub {
+            text-align: center;
+            color: #2c7da0;
+            margin-top: 0.75rem;
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+
+        /* 四卡片网格 */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2.5rem 0 3rem;
+        }
+
+        /* 卡片样式 蓝白风格 */
+        .story-card {
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 90, 120, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(57, 169, 224, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .story-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 28px 40px -16px rgba(0, 120, 150, 0.3);
+            border-color: #39a9e0;
+        }
+
+        /* 卡片图标区域 - 可替换为自定义图片 */
+        .card-icon {
+            background: linear-gradient(120deg, #eef7ff, #e1f0fa);
+            padding: 1.8rem 0 1rem;
+            text-align: center;
+            font-size: 3.8rem;
+        }
+
+        /* 如果使用 img 替换 emoji，可以控制图片尺寸 */
+        .card-icon img {
+            width: 70px;
+            height: auto;
+        }
+
+        .card-content {
+            padding: 1.5rem 1.5rem 1.8rem;
+            flex: 1;
+        }
+
+        .card-content h3 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: #0f5b7a;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .card-content p {
+            color: #3c6e8f;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin-top: 0.5rem;
+        }
+
+        .play-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #eef3fc;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1e88e5;
+            margin-top: 1rem;
+        }
+
+        /* 模态框样式 - 适配 B站 iframe */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 43, 62, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 2rem;
+            max-width: 1000px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.25s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.8rem;
+            border-bottom: 1px solid #e2eff8;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: #0a5b7c;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: #f0f6fe;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2c7da0;
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            background: #e1f0fe;
+            color: #0d4b6e;
+        }
+
+        .video-container {
+            padding: 1.5rem 1.8rem 2rem;
+        }
+
+        /* B站 iframe 响应式 */
+        .bilibili-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 宽高比 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 1rem;
+            background: #000;
+        }
+
+        .bilibili-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-caption {
+            margin-top: 1rem;
+            text-align: center;
+            color: #2c7da0;
+            font-weight: 500;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #6a9cbb;
+            border-top: 1px solid rgba(57,169,224,0.25);
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1.2rem 1rem 2rem;
+            }
+            .card-content h3 {
+                font-size: 1.4rem;
+            }
+            .modal-header h2 {
+                font-size: 1.2rem;
+            }
+            .card-icon img {
+                width: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 标题区域：使用图片（请替换为您的图片链接） -->
+    <div class="hero">
+        <img src="images/title-logo.png" alt="看图学统计">
+        <!-- 如果图片中未包含副标题，可以保留下面这行文字；若不需要可删除 -->
+        <div class="sub">✨ 趣味动画故事 · 轻松掌握统计思维 ✨</div>
+    </div>
+
+    <!-- 四个故事卡片，点击触发视频播放 -->
+    <div class="cards-grid">
+        <!-- 卡片1 -->
+        <div class="story-card" data-video-idx="0">
+            <div class="card-icon">
+                <!-- 可替换为自定义图片，例如 <img src="images/dog-icon.png"> -->
+                🐕📈
+            </div>
+            <div class="card-content">
+                <h3>和狗狗们一起作图</h3>
+                <p>狗狗探险队用条形图统计骨头数量，一起学习数据可视化！</p>
+                <div class="play-badge">▶ 点击观看动画</div>
+            </div>
+        </div>
+
+        <!-- 卡片2 -->
+        <div class="story-card" data-video-idx="1">
+            <div class="card-icon">
+                🐇🔔
+            </div>
+            <div class="card-content">
+                <h3>小兔子们的钟形曲线</h3>
+                <p>萝卜田里的神秘分布，正态分布的温柔启蒙故事。</p>
+                <div class="play-badge">▶ 点击观看动画</div>
+            </div>
+        </div>
+
+        <!-- 卡片3 -->
+        <div class="story-card" data-video-idx="2">
+            <div class="card-icon">
+                🦆🥚❓
+            </div>
+            <div class="card-content">
+                <h3>鸭妈妈和神秘的蛋</h3>
+                <p>概率与假设检验，鸭妈妈如何找到真正的蛋宝宝？</p>
+                <div class="play-badge">▶ 点击观看动画</div>
+            </div>
+        </div>
+
+        <!-- 卡片4 -->
+        <div class="story-card" data-video-idx="3">
+            <div class="card-icon">
+                🐒🌰🎯
+            </div>
+            <div class="card-content">
+                <h3>小猴子们的扔栗子比赛</h3>
+                <p>随机抽样与统计推断，谁是森林掷栗冠军？</p>
+                <div class="play-badge">▶ 点击观看动画</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-note">
+        📖 点击任意故事卡片 · 视频由B站提供支持
+    </div>
+</div>
+
+<!-- 视频模态框（嵌入B站播放器） -->
+<div id="videoModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">🎬 播放故事</h2>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="video-container">
+            <div class="bilibili-wrapper" id="biliWrapper">
+                <!-- 动态生成 iframe -->
+            </div>
+            <div class="video-caption" id="videoCaption"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // B站视频配置区域（请将下面 bvid 替换为您上传后的真实 B站 视频ID）
+    // 获取方式：在B站视频页面网址中找到 "BVxxxxxx" 部分
+    // 例如：https://www.bilibili.com/video/BV1Qy4y1K7Gg -> bvid: "BV1Qy4y1K7Gg"
+    // 可额外添加参数：&danmaku=0 关闭弹幕，&high_quality=1 高清
+    // ============================================================
+    const VIDEO_CONFIG = [
+        {
+            title: "🐕 和狗狗们一起作图",
+            bvid: "BV1xx411c7mD",    // ← 请替换为真实的 BV 号
+            caption: "狗狗们用柱状图统计零食，轻松学会数据对比。",
+            extraParams: "&danmaku=0&high_quality=1"
+        },
+        {
+            title: "🐇 小兔子们的钟形曲线",
+            bvid: "BV1xx411c7mE",    // ← 请替换
+            caption: "胡萝卜田里隐藏的正态分布，小兔子的对称奇迹。",
+            extraParams: "&danmaku=0&high_quality=1"
+        },
+        {
+            title: "🦆 鸭妈妈和神秘的蛋",
+            bvid: "BV1xx411c7mF",    // ← 请替换
+            caption: "假设检验小侦探，鸭妈妈带你解开概率谜题。",
+            extraParams: "&danmaku=0&high_quality=1"
+        },
+        {
+            title: "🐒 小猴子们的扔栗子比赛",
+            bvid: "BV1xx411c7mG",    // ← 请替换
+            caption: "随机抽样的趣味挑战，谁是森林最准投手？",
+            extraParams: "&danmaku=0&high_quality=1"
+        }
+    ];
+
+    // DOM 元素
+    const modal = document.getElementById('videoModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const videoCaption = document.getElementById('videoCaption');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const biliWrapper = document.getElementById('biliWrapper');
+
+    let currentIframe = null;
+
+    // 根据 bvid 生成 B站 嵌入 URL
+    function buildBilibiliUrl(bvid, extraParams = "") {
+        let baseUrl = `https://player.bilibili.com/player.html?bvid=${bvid}&page=1`;
+        if (extraParams) {
+            baseUrl += extraParams;
+        }
+        return baseUrl;
+    }
+
+    // 打开模态框，加载B站视频
+    function openVideoModal(videoIndex) {
+        if (videoIndex < 0 || videoIndex >= VIDEO_CONFIG.length) {
+            console.error('无效的视频索引');
+            return;
+        }
+        const video = VIDEO_CONFIG[videoIndex];
+        modalTitle.innerText = video.title;
+        videoCaption.innerText = video.caption;
+
+        // 移除旧的 iframe
+        if (currentIframe) {
+            currentIframe.remove();
+            currentIframe = null;
+        }
+
+        // 创建新的 iframe
+        const iframe = document.createElement('iframe');
+        const embedUrl = buildBilibiliUrl(video.bvid, video.extraParams);
+        iframe.src = embedUrl;
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.setAttribute('scrolling', 'no');
+        iframe.setAttribute('frameborder', '0');
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        
+        biliWrapper.appendChild(iframe);
+        currentIframe = iframe;
+
+        modal.style.display = 'flex';
+    }
+
+    function closeVideoModal() {
+        modal.style.display = 'none';
+        if (currentIframe) {
+            currentIframe.remove();
+            currentIframe = null;
+        }
+    }
+
+    // 绑定卡片点击事件
+    const cards = document.querySelectorAll('.story-card');
+    cards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+            let targetIdx = idx;
+            const dataIdx = card.getAttribute('data-video-idx');
+            if (dataIdx !== null) targetIdx = parseInt(dataIdx, 10);
+            openVideoModal(targetIdx);
+        });
+    });
+
+    // 关闭按钮
+    closeModalBtn.addEventListener('click', closeVideoModal);
+    // 点击背景关闭
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeVideoModal();
+    });
+    // ESC 关闭
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') closeVideoModal();
+    });
+
+    console.log("B站嵌入版已就绪，请将 VIDEO_CONFIG 中的 bvid 替换为真实值，并替换标题图片链接");
+</script>
+</body>
+</html>
